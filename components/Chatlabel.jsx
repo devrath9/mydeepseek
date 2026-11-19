@@ -8,24 +8,12 @@ import toast from 'react-hot-toast'
 
 
 
-const Chatlabel = ({ id, name, isToolbarOpen,toggleToolbar, openRename, openDelete}) => {
+const Chatlabel = ({ id, name, isToolbarOpen,toggleToolbar, openRename, openDelete, onSelect}) => {
 
 
-  const {chats, setSelectedChat} = useAppcontext()
-
-  
-
-
-  //function to navigate between chats 
-const selectChat = ()=>{
-   const chatData = chats.find(chat =>chat._id===id)
-   setSelectedChat(chatData)
-   
-}
-
-
+ 
 return (
-    <div onClick={selectChat} className={`flex items-center justify-between px-2 py-1.5  text-white/80
+    <div onClick={onSelect} className={`flex items-center justify-between px-2 py-1.5  text-white/80
                       hover:bg-white/10 rounded-lg text-[13px] group cursor-pointer `}>
 
       <p className='group-hover:max-w-5/6 truncate  '>{name}</p>

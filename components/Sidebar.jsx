@@ -13,9 +13,13 @@ import { useRouter } from 'next/navigation'
 const Sidebar = ({ expand, setExpand, openSearchModal}) => {
 
   const {openSignIn, signOut} = useClerk()
-  const {user, chats, chatlist, createNewChat} = useAppcontext()
+  const {user, chatlist,  setSelectedChat, startNewChat} = useAppcontext()
 
    const router  = useRouter()
+   const handleNewChat = () => {
+        startNewChat();
+        router.push("/");
+    };
 
   
 
@@ -26,6 +30,8 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
   }, 500); 
     
   };
+
+ 
 
   const [showProfile, setShowProfile] = useState(false)
 
@@ -91,7 +97,7 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
         </div>
 
         {/**---------New chat button---------------- */}
-        <button onClick={createNewChat}  className={` mt-4 text-[14px] text-gray-400  px-2.5  rounded-xl flex gap-2 cursor-pointer hover:bg-gray-500/30
+        <button onClick={handleNewChat}  className={` mt-4 text-[14px] text-gray-400  px-2.5  rounded-xl flex gap-2 cursor-pointer hover:bg-gray-500/30
                             ${expand ? "py-1.5 w-[95%]":"mx-auto mt-2 py-1.5 group relative"}`}>
 
           <Image className={expand ? 'w-6' : 'w-7'}
@@ -145,7 +151,9 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
           isToolbarOpen={opentoolbarId === chat._id}
           toggleToolbar={() => toggleToolbar(chat._id)}
           openRename={() => openRenameModal(chat)}
-          openDelete={() => openDeleteModal(chat)} />
+          openDelete={() => openDeleteModal(chat)} 
+          onSelect={() => router.push(`/chat/${chat._id}`)}
+           />
       ))}
     </div>
   </div>

@@ -4,6 +4,7 @@ import { createContext, useContext,useState, useEffect } from "react"
 import axios from 'axios'
 import toast from "react-hot-toast"
 
+
 export const Appcontext = createContext()
 
 export const useAppcontext =()=>{ 
@@ -130,11 +131,17 @@ export const AppcontextProvider=({children})=>{
         }
     };
 
+     const startNewChat = () => {
+            setSelectedChat(null);
+           
+        };
+
+    
+
 
     useEffect(()=>{
         if(user){
-        fetchuserChats()
-        fetchUserChatList()
+       fetchUserChatList()
         }
         
     },[user])
@@ -144,6 +151,7 @@ export const AppcontextProvider=({children})=>{
         chats, setChats,
         selectedChat, setSelectedChat, 
         createNewChat,
+        startNewChat,
         fetchuserChats,
 
         chatlist, setChatList,
