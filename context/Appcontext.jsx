@@ -16,7 +16,11 @@ export const AppcontextProvider=({children})=>{
     const {getToken}  = useAuth()
 
     const [chats, setChats] = useState([])
+    const [chatlist, setChatList] = useState([])
+    const [currentPage, setCurrentPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
     const [selectedChat, setSelectedChat] = useState(null)
+    const [loadingChats, setLoadingChats] = useState(false);
 
 
 
@@ -79,9 +83,59 @@ export const AppcontextProvider=({children})=>{
     }
 
 
+    const fetchUserChatList = async(page=1)=>{
+        try {
+
+            const token = await getToken()
+
+            const { data } = await axios.get(`/api/chat/list?page=${page}&limit=20`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            })
+
+            if (data.success) {
+                if (page === 1) {
+                    setChatList(data.data);
+                    console.log(data.data)
+
+                    // Always open a fresh chat on initial load
+                    setSelectedChat(null);
+                } else {
+                    setChatList(prev => [...prev, ...data.data]);
+                }
+
+                setCurrentPage(page)
+                setHasMore(data.pagination.hasMore);
+               
+
+            } else {
+                toast.error(data.message);
+            }
+
+        } catch (error) {
+            toast.error(error.message);
+        }
+    }
+
+
+    const loadMoreChats = async () => {
+        if (loadingChats || !hasMore) return;
+
+        try {
+            setLoadingChats(true);
+            await fetchUserChatList(currentPage + 1);
+        } finally {
+            setLoadingChats(false);
+        }
+    };
+
+
     useEffect(()=>{
-        if(user)
+        if(user){
         fetchuserChats()
+        fetchUserChatList()
+        }
         
     },[user])
 
@@ -90,7 +144,13 @@ export const AppcontextProvider=({children})=>{
         chats, setChats,
         selectedChat, setSelectedChat, 
         createNewChat,
-        fetchuserChats
+        fetchuserChats,
+
+        chatlist, setChatList,
+        loadMoreChats,
+        currentPage,
+
+        fetchUserChatList
     }
 
     return (

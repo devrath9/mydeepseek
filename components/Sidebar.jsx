@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation'
 const Sidebar = ({ expand, setExpand, openSearchModal}) => {
 
   const {openSignIn, signOut} = useClerk()
-  const {user, chats, createNewChat} = useAppcontext()
+  const {user, chats, chatlist, createNewChat} = useAppcontext()
 
    const router  = useRouter()
 
@@ -137,7 +137,7 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
     <p className='my-1 px-2'>Recent chats</p>
 
     <div className='flex-1 sidebar'>
-      {chats.map((chat) => (
+      {chatlist.map((chat) => (
         <Chatlabel 
           key={chat._id} 
           name={chat.name} 
