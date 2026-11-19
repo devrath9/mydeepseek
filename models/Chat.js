@@ -18,6 +18,9 @@ const ChatSchema = new mongoose.Schema({
 {timestamps:true}
 );
 
+// Compound Index for faster sidebar queries
+ChatSchema.index({ userId: 1, updatedAt: -1 });
+
 const Chat = mongoose.models.Chat || mongoose.model('Chat', ChatSchema)
 
 export default Chat
