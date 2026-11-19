@@ -7,7 +7,8 @@ import { useAppcontext } from '@/context/Appcontext'
 
 const Modal = ({type, chat, onClose}) => {
 
-    const { fetchuserChats} = useAppcontext()
+    const { fetchuserChats,  fetchUserChatList,  setChatList, setChats,
+         setSelectedChat,} = useAppcontext()
 
     const [inputname, setInputName] = useState(chat?.name || '')
     const [loading, setLoading] = useState(false)
@@ -33,7 +34,14 @@ const Modal = ({type, chat, onClose}) => {
     
         const {data} = await axios.post('/api/chat/rename', {chatId:chat._id, name:inputname})
        if(data.success){
-          fetchuserChats()
+          // fetchuserChats()
+         setChatList(prev =>
+           prev.map(item =>
+             item._id === chat._id
+               ? { ...item, name: inputname }
+               : item
+           )
+         );
            // setOpenMenu({id:0, open:false})
            toast.success(data.message)
            onClose()
@@ -55,7 +63,18 @@ const deleteChat = async()=>{
 
     const {data} = await axios.post('/api/chat/delete', {chatId:chat._id})
     if(data.success){
-        fetchuserChats()
+        // fetchuserChats()
+      setChatList(prev =>
+        prev.filter(item => item._id !== chat._id)
+      );
+
+      setChats(prev =>
+        prev.filter(item => item._id !== chat._id)
+      );
+
+      setSelectedChat(prev =>
+        prev?._id === chat._id ? null : prev
+      );
         // setOpenMenu({id:0, open:false})
         toast.success(data.message)
         onClose()
