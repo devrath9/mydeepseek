@@ -17,9 +17,10 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
 
    const router  = useRouter()
    const handleNewChat = () => {
-        startNewChat();
-        router.push("/");
-    };
+        
+      router.push("/");
+       
+   };
 
   
 

@@ -7,6 +7,8 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { useAppcontext } from "@/context/Appcontext";
 import ChatInterface from "@/components/ChatInterface";
+import ChatSkeleton from "@/components/ChatSkeleton";
+import ChatNotFound from "@/components/ChatNotFound";
 
 const ChatPage = () => {
 
@@ -18,6 +20,9 @@ const ChatPage = () => {
     const { selectedChat, setSelectedChat } = useAppcontext();
 
     const [loading, setLoading] = useState(true);
+    const [chatNotFound, setChatNotFound] = useState(false)
+
+    console.log("Chat rendered")
 
 
     useEffect(() => {
@@ -26,6 +31,8 @@ const ChatPage = () => {
         const fetchChatById = async () => {
             try {
                 setLoading(true);
+                setChatNotFound(false)
+                
 
                 const token = await getToken();
 
@@ -47,13 +54,15 @@ const ChatPage = () => {
                 }
             } catch (error) {
                 if (isMounted) {
+
+                    setChatNotFound(true)
                     toast.error(
                         error.response?.data?.message ||
                         error.message ||
                         "Failed to load chat"
                     );
 
-                    router.replace("/");
+                   
                 }
             } finally {
                 if (isMounted) {
@@ -73,16 +82,18 @@ const ChatPage = () => {
 
      
      if (loading) {
-        return (
-            <div className="flex h-screen items-center justify-center bg-[#292a2d] text-white">
-                Loading chat...
-            </div>
-        );
+         return <ChatSkeleton />;
+    }
+
+    if (chatNotFound) {
+        return <ChatNotFound/>
     }
 
     if (!selectedChat || selectedChat._id !== chatId) {
-        return null;
+    return <ChatSkeleton />;
     }
+
+    
 
     return <ChatInterface />;
 }

@@ -12,6 +12,7 @@ import PromptBox from "@/components/PromptBox";
 import Message from "@/components/Message";
 import SearchModal from "@/components/SearchModal";
 import { useAppcontext } from "@/context/Appcontext";
+import { useMainLayout } from "@/context/MainLayoutContext";
 
 export default function ChatInterface() {
 
@@ -20,9 +21,9 @@ export default function ChatInterface() {
 
     const { selectedChat, user, startNewChat } = useAppcontext();
 
-    const [expand, setExpand] = useState(false);
+    const { expand, setExpand } = useMainLayout();
     const [loading, setLoading] = useState(false);
-    const [openSearch, setOpenSearch] = useState(false);
+   
 
     const containerRef = useRef(null);
 
@@ -36,7 +37,7 @@ export default function ChatInterface() {
     }, [selectedChat?.messages]);
 
     const handleNewChat = () => {
-        startNewChat();
+        
         router.push("/");
     };
 
@@ -52,11 +53,11 @@ export default function ChatInterface() {
     return (
         <div className="flex h-screen">
 
-            <Sidebar
+            {/* <Sidebar
                 expand={expand}
                 setExpand={setExpand}
                 openSearchModal={() => setOpenSearch(true)}
-            />
+            /> */}
 
             <div className="flex-1 flex flex-col justify-center items-center px-4 pb-8 bg-[#292a2d] text-white relative">
 
@@ -124,10 +125,10 @@ export default function ChatInterface() {
 
             </div>
 
-            <SearchModal
+            {/* <SearchModal
                 open={openSearch}
                 onClose={() => setOpenSearch(false)}
-            />
+            /> */}
 
         </div>
     );

@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
 
@@ -11,31 +11,33 @@ import Sidebar from "@/components/Sidebar";
 import PromptBox from "@/components/PromptBox";
 import SearchModal from "@/components/SearchModal";
 import { useAppcontext } from "@/context/Appcontext";
+import { useMainLayout } from "@/context/MainLayoutContext";
 
 export default function NewChat() {
 
     const { openSignIn } = useClerk();
-    const router = useRouter();
+    
 
     const { user, startNewChat } = useAppcontext();
 
-    const [expand, setExpand] = useState(false);
+    const { expand, setExpand } = useMainLayout();
     const [loading, setLoading] = useState(false);
-    const [openSearch, setOpenSearch] = useState(false);
 
-    const handleNewChat = () => {
-        startNewChat();
-        router.push("/");
-    };
+    console.log("New chat rendered")
+
+    useEffect(()=>{startNewChat},[])
+   
+
+    
 
     return (
         <div className="flex h-screen">
 
-            <Sidebar
+            {/* <Sidebar
                 expand={expand}
                 setExpand={setExpand}
                 openSearchModal={() => setOpenSearch(true)}
-            />
+            /> */}
 
             <div className="flex-1 flex flex-col justify-center items-center px-4 pb-8 bg-[#292a2d] text-white relative">
 
@@ -48,21 +50,16 @@ export default function NewChat() {
                         alt=""
                     />
 
-                    {user ? (
-                        <Image
-                            onClick={handleNewChat}
-                            className="opacity-70"
-                            src={assets.chat_icon}
-                            alt=""
-                        />
-                    ) : (
+                    {!user &&
+                       
+                    
                         <button
                             onClick={openSignIn}
                             className="bg-white rounded-xl px-4 py-1.5 font-semibold text-sm cursor-pointer text-black"
                         >
                             Login
                         </button>
-                    )}
+                    }
 
                 </div>
 
@@ -90,10 +87,10 @@ export default function NewChat() {
 
             </div>
 
-            <SearchModal
+            {/* <SearchModal
                 open={openSearch}
                 onClose={() => setOpenSearch(false)}
-            />
+            /> */}
 
         </div>
     );
