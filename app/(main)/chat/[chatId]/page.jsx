@@ -30,8 +30,16 @@ const ChatPage = () => {
 
         const fetchChatById = async () => {
             try {
+
+                setChatNotFound(false);
+
+                if (selectedChat?._id === chatId) {
+                 setLoading(false);
+                return;
+               }
+
                 setLoading(true);
-                setChatNotFound(false)
+                
                 
 
                 const token = await getToken();
@@ -78,7 +86,7 @@ const ChatPage = () => {
         return () => {
             isMounted = false;
         };
-    }, [chatId, getToken, setSelectedChat, router]);
+    }, [chatId, getToken, selectedChat, setSelectedChat, router]);
 
      
      if (loading) {

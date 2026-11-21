@@ -14,8 +14,6 @@ export async function POST(req){
     //Prepare for chat to be saved in database
 
     
-
-        
       const chatData = {
         userId,
         messages:[],
@@ -25,9 +23,14 @@ export async function POST(req){
 
       //connect to dataabse and create a chat
       await connectDB()
-      await Chat.create(chatData)
+      const chat = await Chat.create(chatData)
 
-      return NextResponse.json({success:true, message:"Chat created"})
+      return NextResponse.json({
+            success: true,
+            chatId: chat._id.toString(),
+            chat,
+            message:"Chat Created"
+        });
 
 
     }catch(error){

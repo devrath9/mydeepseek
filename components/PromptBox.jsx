@@ -4,58 +4,117 @@ import Image from 'next/image'
 import { useAppcontext } from '@/context/Appcontext'
 import axios from 'axios'
 import toast from 'react-hot-toast'
+import { useRouter } from 'next/navigation'
 
 const PromptBox = ({isLoading,setIsLoading }) => {
 
    const[prompt, setPrompt] = useState('')
-   const {user, chats, setChats,  selectedChat, setSelectedChat} = useAppcontext()
+   const {user, chats, setChats,  selectedChat, setSelectedChat, chatlist, setChatList} = useAppcontext()
 
 
-const assistantRef = useRef("")
+    const assistantRef = useRef("")
+
+    const router = useRouter()
 
 
-   const sendPrompt = async(e)=>{
-      e.preventDefault()
-      const promptcopy = prompt
-      setIsLoading(true)
+    
+
+    
+
+
+    const sendPrompt = async(e)=>{
+      e.preventDefault();
+
+       const promptcopy = prompt;
+
+       if (!user) return toast.error('Login to start messaging');
+       if (isLoading) return toast.error('Previous prompt is still in progress');
+       if (!promptcopy.trim()) return;
+
+       setIsLoading(true);
 
       try{
-       if(!user) return toast.error('Login to start messaging')
-       if(isLoading) return toast.error('Previous prompt is still in progress') 
 
-        setPrompt('')
+        setPrompt('');
 
-        const userPrompt = {
-          role:'user',
-          content:prompt,
-          timestamp: Date.now()
+        // STEP 1: Get existing chat or create a new one
+
+        let chatId = selectedChat?._id;
+        console.log(chatId)
+        let currentChat = selectedChat;
+
+       if(!chatId){
+
+        console.log("chat creation api begins")
+        
+         const {data} = await axios.post("/api/chat/create")
+         if(!data.success){
+          throw new Error(data.message || "Failed to create chat!")
+         }
+
+           chatId = data.chatId;
+
+            currentChat = {
+                ...data.chat,
+                _id: chatId,
+                messages: []
+            };
+
+          // Initialize selectedChat
+            setSelectedChat(currentChat);
+
+          // Add only metadata to sidebar chatList
+           const { messages, ...chatListItem } = currentChat;
+
+           //add chatlistitem at top of chatlist along with copied previous chatlist items 
+           setChatList(prev => [
+                chatListItem,
+                ...prev.filter(chat => chat._id !== chatId)
+            ]);
+
+            // Navigate to the newly created chat
+            router.push(`/chat/${chatId}`);
+       
         }
 
-        //saving userprompt in chats array
-        setChats((prevchats)=>prevchats.map((chat)=>chat._id===selectedChat._id 
-                                                    ?{...chat, messages:[...chat.messages, userPrompt]}
-                                                    :chat))
-       //saving userprompt in selected chat
-       setSelectedChat(prev=>({
-        ...prev,
-        messages:[...prev.messages, userPrompt]
-       }))  
+       // STEP 2: Initialize messages
 
+          const userPrompt = {
+           role:'user',
+           content:prompt,
+           timestamp: Date.now()
+          }
 
-
-       //initialising empty assistant message 
-         const assistantMessage = {
+         //initialising empty assistant message 
+          const assistantMessage = {
            role:'assistant',
             content:'',
             timestamp: Date.now()
-         }
+          }
 
-       // adding assistant message to selectedChat
-         setSelectedChat(prev=>({
-          ...prev,
-          messages:[...prev.messages, assistantMessage]
-      }))  
+          const updatedMessages = [
+            ...currentChat.messages,
+            userPrompt,
+            assistantMessage
+          ]
+
+          //old messages get replaced with updated messages which contains old and new as well 
+          // plus current chat existing properties like id and timestamps
+           currentChat = {
+            ...currentChat,
+            messages: updatedMessages
+          };
+
+         setSelectedChat(currentChat);
+
+
+          // STEP 3: Reset previous assistant content
+
+        assistantRef.current = "";
+
        
+       
+       // STEP 4: Start streaming
        //API CALL via FETCH since axios does not support streaming
        const res = await fetch('/api/chat/ai',{
         method:"POST",
@@ -63,16 +122,16 @@ const assistantRef = useRef("")
         'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          chatId:selectedChat._id,
+          chatId,
            prompt
         })
-      })
+       })
 
-      // if(!res.ok || !res.body){
-      //   throw new Error(" Failed to stream response")
-      // }
+       // if(!res.ok || !res.body){
+       //   throw new Error(" Failed to stream response")
+       // }
 
-      //handling errors
+       //handling errors
        if(!res.ok){
          const error = await res.json()
          toast.error(error.message ||"AI Streaming response failed")
@@ -80,7 +139,7 @@ const assistantRef = useRef("")
         
        }
 
-      //decoding and adding chunks 
+       //decoding and adding chunks 
         const reader = res.body.getReader()
          const decoder = new TextDecoder()
          
@@ -100,8 +159,13 @@ const assistantRef = useRef("")
                 const newAssistant = {...assistantMessage, content:assistantRef.current}
 
                 setSelectedChat(prev=>{
-                   const updatedMessages = [...prev.messages.slice(0,-1), newAssistant]
-                   return {...prev, messages:updatedMessages}
+                  return{
+                    ...prev,
+                    messages: [
+                            ...prev.messages.slice(0, -1),
+                            newAssistant
+                        ]
+                  }
                  })
 
                  isUpdateScheduled = false
@@ -133,38 +197,27 @@ const assistantRef = useRef("")
           
 
           setSelectedChat(prev=>{
-                   const updatedMessages = [...prev.messages.slice(0,-1), fullAssistantMessage]
-                    
-                   return {...prev,  messages:updatedMessages}
-                 })
+                    return {
+                ...prev,
+                messages: [
+                    ...prev.messages.slice(0, -1),
+                    fullAssistantMessage
+                ]
+            };
+          })
 
 
 
-         // Add to chats as well (fully completed assistant message)
+       
 
-         setChats(prevChats =>
-           prevChats.map(chat =>
-                 chat._id === selectedChat._id
-                       ? { ...chat, messages: [...chat.messages, fullAssistantMessage] }
-                       : chat
-              )
-          );
-
-         
-        
-
-     }catch(error){
+      }catch(error){
           toast.error(error.message)
           console.log(error)
           setPrompt(promptcopy)
       }finally{
         setIsLoading(false)
       }
-
-
-
-
-   }
+    }
 
   return (
     <form onSubmit={sendPrompt}
