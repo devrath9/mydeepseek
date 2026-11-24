@@ -27,10 +27,19 @@ const SearchModal = ({open, onClose}) => {
     : (chatlist || []).slice(0, 7);
 
       const searchChats = async(query)=>{
+
+        const trimmedQuery = query.trim();
+
+        // Handle empty search query
+       if (!trimmedQuery) {
+        setSearchResults([]);
+        setLoading(false);
+        return;
+        }
        
          setLoading(true)
          try{
-             const {data} = await axios.post('/api/chat/search', {search:query})
+             const {data} = await axios.post('/api/chat/search', {search:trimmedQuery})
 
              if (!data.success) {
                 toast.error(data.message || "Something went wrong");
@@ -50,13 +59,19 @@ const SearchModal = ({open, onClose}) => {
 
        useEffect(() => {
 
+        // Don't execute search when modal is closed
+        if (!open) {
+        setLoading(false);
+        return;
+        }
+
 
          const timer = setTimeout(() => {
            searchChats(query);
           }, 300); // debounce delay in ms
 
          return () => clearTimeout(timer); // clear on next change
-        }, [query])
+        }, [query,open])
 
 
         useEffect(() => {

@@ -42,6 +42,12 @@ const Modal = ({type, chat, onClose}) => {
                : item
            )
          );
+
+          setSelectedChat(prev=>
+            prev?._id === chat._id 
+            ?{...prev, name:inputname}
+            :prev
+          )
            // setOpenMenu({id:0, open:false})
            toast.success(data.message)
            onClose()
