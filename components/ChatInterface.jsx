@@ -7,10 +7,9 @@ import { useRouter } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
 
 import { assets } from "@/assets/assets";
-import Sidebar from "@/components/Sidebar";
 import PromptBox from "@/components/PromptBox";
 import Message from "@/components/Message";
-import SearchModal from "@/components/SearchModal";
+
 import { useAppcontext } from "@/context/Appcontext";
 import { useMainLayout } from "@/context/MainLayoutContext";
 
@@ -19,7 +18,7 @@ export default function ChatInterface() {
     const { openSignIn } = useClerk();
     const router = useRouter();
 
-    const { selectedChat, user, startNewChat } = useAppcontext();
+    const { selectedChat, user } = useAppcontext();
 
     const { expand, setExpand } = useMainLayout();
     const [loading, setLoading] = useState(false);

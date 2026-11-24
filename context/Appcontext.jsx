@@ -16,7 +16,7 @@ export const AppcontextProvider=({children})=>{
     const {user} = useUser()
     const {getToken}  = useAuth()
 
-    const [chats, setChats] = useState([])
+   
     const [chatlist, setChatList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
@@ -39,7 +39,7 @@ export const AppcontextProvider=({children})=>{
                Authorization:`Bearer ${token}`
           }})
 
-          fetchuserChats()
+         
 
         }catch(error){
             toast.error(error.message)
@@ -48,40 +48,40 @@ export const AppcontextProvider=({children})=>{
 
 
 
-    const fetchuserChats = async()=>{
-        try{
+    // const fetchuserChats = async()=>{
+    //     try{
 
-            const token = await getToken()
+    //         const token = await getToken()
 
-          const {data} = await axios.get('/api/chat/get',  {headers:{
-               Authorization:`Bearer ${token}`
-          }})
+    //       const {data} = await axios.get('/api/chat/get',  {headers:{
+    //            Authorization:`Bearer ${token}`
+    //       }})
 
-          if(data.success){
-            console.log(data.data)
-            setChats(data.data)
+    //       if(data.success){
+    //         console.log(data.data)
+    //         setChats(data.data)
 
-            //if user has no chats, create new chat
-             if(data.data.length===0){
-                await createNewChat();
-                return fetchuserChats()
-             }
-             else{
-                //sort chats by date
-                data.data.sort((a,b)=>new Date(b.updatedAt) - new Date(a.updatedAt))
+    //         //if user has no chats, create new chat
+    //          if(data.data.length===0){
+    //             await createNewChat();
+    //             return fetchuserChats()
+    //          }
+    //          else{
+    //             //sort chats by date
+    //             data.data.sort((a,b)=>new Date(b.updatedAt) - new Date(a.updatedAt))
 
-                //set recently updated chat as slected chat
-                setSelectedChat(data.data[0])
-             }
+    //             //set recently updated chat as slected chat
+    //             setSelectedChat(data.data[0])
+    //          }
 
-          }
-          else{
-            toast.error(data.message)
-          }
-        }catch(error){
-           toast.error(error.message)
-        }
-    }
+    //       }
+    //       else{
+    //         toast.error(data.message)
+    //       }
+    //     }catch(error){
+    //        toast.error(error.message)
+    //     }
+    // }
 
 
     const fetchUserChatList = async(page=1)=>{
@@ -148,16 +148,15 @@ export const AppcontextProvider=({children})=>{
 
     const value = {
         user, 
-        chats, setChats,
+       
         selectedChat, setSelectedChat, 
         createNewChat,
         startNewChat,
-        fetchuserChats,
+       
 
         chatlist, setChatList,
         loadMoreChats,
         currentPage,
-
         fetchUserChatList
     }
 

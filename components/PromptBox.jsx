@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation'
 const PromptBox = ({isLoading,setIsLoading }) => {
 
    const[prompt, setPrompt] = useState('')
-   const {user, chats, setChats,  selectedChat, setSelectedChat, chatlist, setChatList} = useAppcontext()
+   const {user, selectedChat, setSelectedChat, setChatList} = useAppcontext()
 
 
     const assistantRef = useRef("")

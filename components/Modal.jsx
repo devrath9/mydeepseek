@@ -4,11 +4,14 @@ import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
 import axios from 'axios'
 import { useAppcontext } from '@/context/Appcontext'
+import { useRouter } from 'next/navigation'
 
 const Modal = ({type, chat, onClose}) => {
 
-    const { fetchuserChats,  fetchUserChatList,  setChatList, setChats,
+    const { setChatList, selectedChat, 
          setSelectedChat,} = useAppcontext()
+
+    const router = useRouter()
 
     const [inputname, setInputName] = useState(chat?.name || '')
     const [loading, setLoading] = useState(false)
@@ -74,13 +77,13 @@ const deleteChat = async()=>{
         prev.filter(item => item._id !== chat._id)
       );
 
-      setChats(prev =>
-        prev.filter(item => item._id !== chat._id)
-      );
+       // Check whether deleted chat is currently selected
+         const isSelected = selectedChat?._id === chat._id;
 
-      setSelectedChat(prev =>
-        prev?._id === chat._id ? null : prev
-      );
+          if (isSelected) {
+               router.push("/");
+          }
+
         // setOpenMenu({id:0, open:false})
         toast.success(data.message)
         onClose()

@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation'
 const Sidebar = ({ expand, setExpand, openSearchModal}) => {
 
   const {openSignIn, signOut} = useClerk()
-  const {user, chatlist,  setSelectedChat, startNewChat} = useAppcontext()
+  const {user, chatlist} = useAppcontext()
 
    const router  = useRouter()
    const handleNewChat = () => {
