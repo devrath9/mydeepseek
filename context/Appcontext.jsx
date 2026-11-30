@@ -19,7 +19,7 @@ export const AppcontextProvider=({children})=>{
    
     const [chatlist, setChatList] = useState([])
     const [currentPage, setCurrentPage] = useState(1);
-    const [hasMore, setHasMore] = useState(true);
+    const [hasMore, setHasMore] = useState(false);
     const [selectedChat, setSelectedChat] = useState(null)
     const [loadingChats, setLoadingChats] = useState(false);
 
@@ -87,9 +87,10 @@ export const AppcontextProvider=({children})=>{
     const fetchUserChatList = async(page=1)=>{
         try {
 
+              if (!user) return;
             const token = await getToken()
 
-            const { data } = await axios.get(`/api/chat/list?page=${page}&limit=20`, {
+            const { data } = await axios.get(`/api/chat/list?page=${page}&limit=7`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -142,7 +143,13 @@ export const AppcontextProvider=({children})=>{
     useEffect(()=>{
         if(user){
        fetchUserChatList()
-        }
+        }else {
+        setChatList([]);
+        setCurrentPage(1);
+        setHasMore(false);
+        setSelectedChat(null);
+        setLoadingChats(false);
+    }
         
     },[user])
 
@@ -155,7 +162,7 @@ export const AppcontextProvider=({children})=>{
        
 
         chatlist, setChatList,
-        loadMoreChats,
+        loadMoreChats, hasMore,loadingChats,
         currentPage,
         fetchUserChatList
     }
