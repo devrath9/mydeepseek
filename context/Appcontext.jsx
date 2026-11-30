@@ -22,6 +22,7 @@ export const AppcontextProvider=({children})=>{
     const [hasMore, setHasMore] = useState(false);
     const [selectedChat, setSelectedChat] = useState(null)
     const [loadingChats, setLoadingChats] = useState(false);
+    const [initialChatsLoading, setInitialChatsLoading] = useState(false);
 
 
 
@@ -88,6 +89,11 @@ export const AppcontextProvider=({children})=>{
         try {
 
               if (!user) return;
+
+              if (page === 1) {
+               setInitialChatsLoading(true);
+              }
+
             const token = await getToken()
 
             const { data } = await axios.get(`/api/chat/list?page=${page}&limit=7`, {
@@ -117,7 +123,11 @@ export const AppcontextProvider=({children})=>{
 
         } catch (error) {
             toast.error(error.message);
+        }finally {
+        if (page === 1) {
+            setInitialChatsLoading(false);
         }
+    }
     }
 
 
@@ -162,7 +172,7 @@ export const AppcontextProvider=({children})=>{
        
 
         chatlist, setChatList,
-        loadMoreChats, hasMore,loadingChats,
+        loadMoreChats, hasMore,loadingChats,initialChatsLoading,
         currentPage,
         fetchUserChatList
     }

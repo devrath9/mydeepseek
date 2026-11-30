@@ -1,51 +1,61 @@
-import { assets } from '@/assets/assets'
-import Image from 'next/image'
+import { LogOut, ShieldCheck, User } from "lucide-react";
 
-const ProfileModal = ({username, email,logout}) => {
+const ProfileModal = ({ username = "User", email = "", logout }) => {
+  const initial = username?.charAt(0)?.toUpperCase() || "U";
+
   return (
-    <div className="w-80 rounded-xl border border-gray-200 shadow-md bg-white overflow-hidden">
-      
-      {/* Profile Section */}
-      <div className="flex items-center p-4 space-x-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white font-semibold">
-          {username.charAt(0)}
+    <div className="w-72 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/95 text-zinc-100 shadow-2xl shadow-black/60 backdrop-blur-md">
+      {/* Profile Header */}
+      <div className="flex items-center gap-3 p-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white ring-2 ring-white/10">
+          {initial}
         </div>
-        <div>
-          <p className="text-sm font-medium text-gray-900">{username}</p>
-          <p className="text-xs text-gray-500">{email}</p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-zinc-100">
+            {username}
+          </p>
+          <p className="truncate text-xs text-zinc-400">{email}</p>
         </div>
       </div>
 
       {/* Divider */}
-      <div className="border-t border-gray-200" />
+      <div className="border-t border-white/10" />
 
       {/* Actions */}
-      <div className="flex flex-col">
-        <div className="flex items-center px-5 py-3  gap-5 text-sm text-gray-700 hover:bg-gray-50">
-          <Image src={assets.user_icon} alt='' className='w-5 h-5' />
-          {username}
+      <div className="flex flex-col gap-1 p-1.5">
+        <div className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-300 transition-colors hover:bg-white/5 hover:text-white">
+          <User className="h-4 w-4 text-zinc-400" />
+          <span className="truncate">{username}</span>
         </div>
-        <div className="border-t border-gray-200" />
-        <button onClick={logout}
-          className="flex items-center px-5 py-3 gap-6 text-sm text-gray-700 hover:bg-gray-50">
-          <Image src={assets.logout_icon} alt='' className='w-5 h-5' />
-          Sign out
+
+         <div className="border-t border-white/10" />
+
+       <button
+          onClick={(e) => {
+           e.currentTarget.disabled = true;
+           e.currentTarget.innerText = "Signing out...";
+           logout();
+          }}
+    
+          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-300 transition-colors hover:bg-red-500/10 hover:text-red-400"
+        >
+          <LogOut className="h-4 w-4" />
+          <span>Sign out</span>
         </button>
       </div>
 
-      {/* Divider */}
-      <div className="border-t border-gray-200" />
+      
 
       {/* Footer */}
-      <div className="px-4 py-3 text-center text-xs text-gray-400 bg-gradient-to-b from-white to-orange-100 ">
-        <p>
+      <div className="flex items-center justify-center gap-1.5 border-t border-white/10 bg-zinc-950/60 px-4 py-2.5 text-[11px] text-zinc-500">
+        <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+        <span>
           Secured by{" "}
-          <span className="font-semibold text-gray-500">clerk</span>
-        </p>
-        <p className="text-orange-500 font-medium">Development mode</p>
+          <span className="font-medium  text-primary">Clerk</span>
+        </span>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ProfileModal
+export default ProfileModal;

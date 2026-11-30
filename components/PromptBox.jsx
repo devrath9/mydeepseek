@@ -59,6 +59,7 @@ const PromptBox = ({isLoading,setIsLoading }) => {
                 _id: chatId,
                 messages: []
             };
+            
 
           // Initialize selectedChat
             setSelectedChat(currentChat);

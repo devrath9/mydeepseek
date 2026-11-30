@@ -25,7 +25,9 @@ export default function NewChat() {
 
     console.log("New chat rendered")
 
-    useEffect(()=>{startNewChat},[])
+    useEffect(()=>{
+        startNewChat()
+    },[])
    
 
     
@@ -50,16 +52,7 @@ export default function NewChat() {
                         alt=""
                     />
 
-                    {!user &&
-                       
                     
-                        <button
-                            onClick={openSignIn}
-                            className="bg-white rounded-xl px-4 py-1.5 font-semibold text-sm cursor-pointer text-black"
-                        >
-                            Login
-                        </button>
-                    }
 
                 </div>
 
@@ -91,6 +84,16 @@ export default function NewChat() {
                 open={openSearch}
                 onClose={() => setOpenSearch(false)}
             /> */}
+
+            {/* Login Button */}
+            {!user && (
+                <button
+                    onClick={openSignIn}
+                    className="absolute top-6 right-4 bg-white rounded-full px-4 py-1.5 font-semibold text-sm cursor-pointer text-black"
+                >
+                    Login
+                </button>
+            )}
 
         </div>
     );

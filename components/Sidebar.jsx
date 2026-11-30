@@ -9,11 +9,12 @@ import Chatlabel from './Chatlabel'
 import Modal from './Modal'
 import ProfileModal from './ProfileModal'
 import { useRouter } from 'next/navigation'
+import { ChevronDown, Loader2 } from "lucide-react";
 
 const Sidebar = ({ expand, setExpand, openSearchModal}) => {
 
   const {openSignIn, signOut} = useClerk()
-  const {user, chatlist} = useAppcontext()
+  const {user, chatlist, hasMore, loadMoreChats, loadingChats, initialChatsLoading} = useAppcontext()
 
    const router  = useRouter()
    const handleNewChat = () => {
@@ -25,11 +26,9 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
   
 
   const handleSignOut = async () => {
-    await signOut();
-    setTimeout(() => {
-    window.location.href = '/'; // redirect after 300 ms
-  }, 500); 
-    
+    await signOut({
+        redirectUrl: '/'
+    });
   };
 
  
@@ -98,7 +97,7 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
         </div>
 
         {/**---------New chat button---------------- */}
-        <button onClick={handleNewChat}  className={` mt-4 text-[14px] text-gray-400  px-2.5  rounded-xl flex gap-2 cursor-pointer hover:bg-gray-500/30
+        {user && <button onClick={handleNewChat}  className={` mt-4 text-[14px] text-gray-400  px-2.5  rounded-xl flex gap-2 cursor-pointer hover:bg-gray-500/30
                             ${expand ? "py-1.5 w-[95%]":"mx-auto mt-2 py-1.5 group relative"}`}>
 
           <Image className={expand ? 'w-6' : 'w-7'}
@@ -112,7 +111,7 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
           </div>
 
           {expand && <p className='text-white/80 text-sm'>New Chat</p>}
-        </button>
+        </button>}
 
 
          {/**---------Search button---------------- */}
@@ -140,31 +139,64 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
 
           {/***-------------------Section 2 - Recent Chats------------------------------ */}
 
-        <div className={`flex-1 overflow-y-auto mt-6 text-white/25 text-sm ${expand ? 'flex flex-col' : 'hidden'}`}>
-    <p className='my-1 px-2'>Recent chats</p>
+      {user && <div className={`flex-1 overflow-y-auto mt-6 text-white/25 text-sm ${expand ? 'flex flex-col' : 'hidden'}`}>
+        <p className='my-1 px-2'>Recent chats</p>
 
-    <div className='flex-1 sidebar'>
-      {chatlist.map((chat) => (
-        <Chatlabel 
-          key={chat._id} 
-          name={chat.name} 
-          id={chat._id} 
-          isToolbarOpen={opentoolbarId === chat._id}
-          toggleToolbar={() => toggleToolbar(chat._id)}
-          openRename={() => openRenameModal(chat)}
-          openDelete={() => openDeleteModal(chat)} 
-          onSelect={() => router.push(`/chat/${chat._id}`)}
-           />
-      ))}
-    </div>
-  </div>
+        <div className='flex-1 sidebar'>
+          {initialChatsLoading ? (
+            <div className="flex flex-col gap-6 px-3 py-4">
+              {[...Array(5)].map((_, i) => (
+                <div
+                  key={i}
+                  className="h-6 rounded-xl bg-gray-600 dark:bg-gray-700 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : (chatlist.map((chat) => (
+            <Chatlabel
+              key={chat._id}
+              name={chat.name}
+              id={chat._id}
+              isToolbarOpen={opentoolbarId === chat._id}
+              toggleToolbar={() => toggleToolbar(chat._id)}
+              openRename={() => openRenameModal(chat)}
+              openDelete={() => openDeleteModal(chat)}
+              onSelect={() => router.push(`/chat/${chat._id}`)}
+            />
+          )))}
+
+        </div>
+
+
+
+      </div>}
 
      
 
 
-      {/***------Section 3 - profile section-------------- */}
+      {/***------Section 3 - Load more chats and profile section-------------- */}
 
-     
+      {hasMore && 
+        <button
+         onClick={loadMoreChats}
+         className={`${expand? "flex w-full":"hidden"} mb-2 mt-3  items-center justify-center gap-1.5 
+          rounded-full border border-white/10 px-4 py-2 text-xs font-medium
+           text-zinc-300 transition-colors hover:border-white/35
+            hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-50`}
+        >
+          {loadingChats ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>Loading</span>
+            </>
+          ) : (
+            <>
+              <span>Load more chats</span>
+              <ChevronDown className="h-3.5 w-3.5" />
+            </>
+          )}
+        </button>
+      }
 
       {user ? (
         <div className={`sticky max-sm:bottom-3 bottom-0.5  bg-[#212327] ${expand ? 'border-t border-gray-700 h-8 ' : 'h-10 justify-center flex'}`}>
@@ -173,17 +205,17 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
                     gap-3 text-white/60 p-2 hover:bg-white/10 rounded-lg mt-0.5`}>
 
           <button onClick={() => setShowProfile(!showProfile)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white font-semibold">
+            className="flex h-8 w-8 items-center justify-center cursor-pointer rounded-full bg-primary text-white font-semibold">
             {user.firstName.charAt(0)}
           </button>
 
-          {showProfile && <div className='absolute -top-55 left-8'>
+          {showProfile && <div className='absolute -top-50 left-8'>
             <ProfileModal
               username={user.firstName}
               email={user.primaryEmailAddress.emailAddress}
               logout={handleSignOut} />
           </div>}
-          {expand && <span className='text-blue-400 font-semibold'>{user.firstName}</span>}
+          {expand && <span className='text-blue-400 font-semibold text-[15px]'>{user.firstName}</span>}
         </div>
         </div>
       ) : (
@@ -193,7 +225,7 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
           className={`flex items-center sticky bottom-0.5 bg-[#212327] ${expand ? 'hover:bg-white/10 rounded-lg' : 'justify-center w-full'}
                 gap-3 text-white/60 p-2 cursor-pointer`}
         >
-          <Image src={assets.profile_icon} className="w-7" alt="Profile Icon" />
+          <Image src={assets.profile_icon} className="w-7 " alt="Profile Icon" />
           {expand && <span>My Profile</span>}
         </button>
       )}
