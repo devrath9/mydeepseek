@@ -5,6 +5,29 @@ import Prism from 'prismjs'
 import toast from 'react-hot-toast'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import rehypeRaw from 'rehype-raw'
+// import rehypeSanitize from 'rehype-sanitize'
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
+
+
+// KaTeX sanitization schema
+const mathSchema = {
+  ...defaultSchema,
+  attributes: {
+    ...defaultSchema.attributes,
+    div: [
+      ...(defaultSchema.attributes?.div || []),
+      ['className', /^katex-display$/],
+    ],
+    span: [
+      ...(defaultSchema.attributes?.span || []),
+      ['className', /^katex.*$/],
+      'ariaHidden',
+    ],
+  },
+}
 
 const Message = ({role, content}) => {
 
@@ -64,13 +87,20 @@ const Message = ({role, content}) => {
                        <Image src={assets.logo_icon} 
                          className='h-9 w-9 p-1 border border-white/15 rounded-full'alt=''/>
 
-                         <div className='space-y-2 w-full '>
-                            <div className="prose max-w-none prose-invert">
-                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                 {content}
-                              </ReactMarkdown>
-                            </div>
-                          </div>
+                  <div className='space-y-2 w-full '>
+                    <div className="prose max-w-none prose-invert">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm, remarkMath]}
+                        rehypePlugins={[
+                          rehypeRaw,
+                          [rehypeSanitize, mathSchema],
+                          rehypeKatex
+                        ]}
+                      >
+                        {content}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
                        </>
                         
 

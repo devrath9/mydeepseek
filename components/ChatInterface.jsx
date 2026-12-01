@@ -58,7 +58,7 @@ export default function ChatInterface() {
                 openSearchModal={() => setOpenSearch(true)}
             /> */}
 
-            <div className="flex-1 flex flex-col justify-center items-center px-4 pb-8 bg-[#292a2d] text-white relative">
+            <div className="flex-1 flex flex-col justify-center items-center pb-8 bg-[#292a2d] text-white relative">
 
                 {/* Mobile Header */}
                 <div className="md:hidden absolute flex justify-between items-center w-full top-6 px-4">
@@ -90,7 +90,7 @@ export default function ChatInterface() {
                 {/* Existing Conversation */}
                 <div
                     ref={containerRef}
-                    className="relative flex flex-col items-center justify-start w-full mt-20 h-screen overflow-y-auto"
+                    className="relative flex flex-col items-center justify-start w-full mt-20 h-screen overflow-y-auto px-2"
                 >
 
                     <p className="fixed top-8 border border-transparent py-1 px-2 rounded-lg font-semibold mb-6">

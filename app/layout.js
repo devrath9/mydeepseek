@@ -4,6 +4,7 @@ import "./prism.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { AppcontextProvider } from "@/context/Appcontext";
 import { Toaster } from "react-hot-toast";
+import 'katex/dist/katex.min.css'
 
 const inter = Inter({
   variable: "--font-inter",

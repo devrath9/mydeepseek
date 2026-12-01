@@ -43,5 +43,11 @@ pre{
     overflow-y: auto; /* Show scrollbar when hovering */
   }
 
+ 
+* {
+  
+  scrollbar-color: #555 #292a2d;
+}
+
 
 

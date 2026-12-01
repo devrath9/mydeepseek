@@ -71,33 +71,72 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
       {/**----------SECTION1------------------- */}
       <div className='flex flex-col h-28'>
 
-        <div className={`flex items-center ${expand ? 'flex-row justify-between' : 'flex-col gap-4 '}`}>
-          <Image className={` ${expand ? 'w-32 p-3' : 'w-10'}}`} src={expand ? assets.logo_text : assets.logo_icon} alt='' />
+        
+        <div className={`flex items-center ${expand ? 'justify-between' : 'flex-col gap-4'}`}>
 
-           <div onClick={() => { expand ? setExpand(false) : setExpand(true) }}
-             className='group relative flex items-center justify-center hover:bg-gray-400/20 transition-all duration-300 aspect-square h-8 w-8 rounded-lg cursor-pointer'>
-              <Image src={assets.menu_icon} className='md:hidden' alt='' />
-              <Image src={expand ? assets.sidebar_close_icon : assets.sidebar_icon} alt='' className='hidden md:block w-7' />
+          {/* Logo */}
+          <div className="group relative">
+            <button
+              onClick={() => !expand && setExpand(true)}
+              disabled={expand}
+              aria-label="Open sidebar"
+              className="flex items-center"
+            >
+              <Image
+                src={expand ? assets.logo_text : assets.logo_icon}
+                alt="Home"
+                className={expand ? 'w-28 ' : 'w-10 h-10 group-hover:hidden'}
+              />
 
+              {!expand && (
+                <Image
+                  src={assets.sidebar_icon}
+                  alt=""
+                  className="hidden w-10 h-10 group-hover:block"
+                />
+              )}
+            </button>
 
-              <div className={`absolute w-max ${expand ? 'left-1/2 -translate-x-1/2 top-12' : '-top-12 left-0'} 
-                           opacity-0 group-hover:opacity-100 transition bg-black text-white px-3 py-2 text-sm rounded-lg shadow-lg pointer-events-none`}>
-              {expand ? 'close sidebar' : 'open sidebar'}
-
-
-                <div className={`h-3 w-3 absolute bg-black rotate-45 ${expand ? 'left-1/2 -top-1.5 -translate-x-1/2'
-                : 'left-4 -bottom-1.5'}`}>
-
-                </div>
-            </div>
-
+            {!expand && (
+              <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2
+                           opacity-0 group-hover:opacity-100 transition
+                         bg-black text-white px-3 py-2 text-sm rounded-lg
+                           shadow-lg pointer-events-none whitespace-nowrap z-50">
+                Open sidebar
+                <div className="h-3 w-3 absolute bg-black rotate-45
+                               -left-1.5 top-1/2 -translate-y-1/2" />
+              </div>
+            )}
           </div>
 
+          {/* Close sidebar */}
+          {expand && (
+            <button
+              onClick={() => setExpand(false)}
+              aria-label="Close sidebar"
+              className="group relative flex items-center justify-center
+                       hover:bg-gray-400/20 transition-all duration-300
+                          aspect-square h-8 w-8 rounded-lg cursor-pointer"
+            >
+              <Image src={assets.menu_icon} className="md:hidden" alt="" />
+              <Image src={assets.sidebar_close_icon} className="hidden md:block w-7" alt="" />
+
+              <div className="absolute w-max left-1/2 -translate-x-1/2 top-12
+                              opacity-0 group-hover:opacity-100 transition
+                            bg-black text-white px-3 py-2 text-sm rounded-lg
+                              shadow-lg pointer-events-none z-50">
+                Close sidebar
+                <div className="h-3 w-3 absolute bg-black rotate-45
+                                left-1/2 -top-1.5 -translate-x-1/2" />
+              </div>
+            </button>
+          )}
 
         </div>
 
+
         {/**---------New chat button---------------- */}
-        {user && <button onClick={handleNewChat}  className={` mt-4 text-[14px] text-gray-400  px-2.5  rounded-xl flex gap-2 cursor-pointer hover:bg-gray-500/30
+        {user && <button onClick={handleNewChat}  className={` mt-1 text-[14px] text-gray-400  px-2.5  rounded-xl flex gap-2 cursor-pointer hover:bg-gray-500/30
                             ${expand ? "py-1.5 w-[95%]":"mx-auto mt-2 py-1.5 group relative"}`}>
 
           <Image className={expand ? 'w-6' : 'w-7'}
@@ -139,7 +178,7 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
 
           {/***-------------------Section 2 - Recent Chats------------------------------ */}
 
-      {user && <div className={`flex-1 overflow-y-auto mt-6 text-white/25 text-sm ${expand ? 'flex flex-col' : 'hidden'}`}>
+      {user && <div className={`flex-1 overflow-y-auto mt-4 text-white/25 text-sm ${expand ? 'flex flex-col' : 'hidden'}`}>
         <p className='my-1 px-2'>Recent chats</p>
 
         <div className='flex-1 sidebar'>
@@ -201,22 +240,40 @@ const Sidebar = ({ expand, setExpand, openSearchModal}) => {
       {user ? (
         <div className={`sticky max-sm:bottom-3 bottom-0.5  bg-[#212327] ${expand ? 'border-t border-gray-700 h-8 ' : 'h-10 justify-center flex'}`}>
 
-        <div className={`flex items-center relative 
-                    gap-3 text-white/60 p-2 hover:bg-white/10 rounded-lg mt-0.5`}>
+          <div className="relative mt-0.5">
 
-          <button onClick={() => setShowProfile(!showProfile)}
-            className="flex h-8 w-8 items-center justify-center cursor-pointer rounded-full bg-primary text-white font-semibold">
-            {user.firstName.charAt(0)}
-          </button>
+            {/* Profile trigger */}
+            <button
+              onClick={() => setShowProfile(prev => !prev)}
+              aria-expanded={showProfile}
+              aria-label="Open profile menu"
+              className="flex w-full items-center gap-3 text-white/60
+                         p-2 hover:bg-white/10 rounded-lg cursor-pointer"
+            >
+              <div className="flex h-8 w-8 items-center justify-center
+                              rounded-full bg-primary text-white font-semibold">
+                {user.firstName.charAt(0)}
+              </div>
 
-          {showProfile && <div className='absolute -top-50 left-8'>
-            <ProfileModal
-              username={user.firstName}
-              email={user.primaryEmailAddress.emailAddress}
-              logout={handleSignOut} />
-          </div>}
-          {expand && <span className='text-blue-400 font-semibold text-[15px]'>{user.firstName}</span>}
-        </div>
+              {expand && (
+                <span className="text-blue-400 font-semibold text-[15px]">
+                  {user.firstName}
+                </span>
+              )}
+            </button>
+
+            {/* Profile modal */}
+            {showProfile && (
+              <div className="absolute bottom-full left-8 mb-2 z-50">
+                <ProfileModal
+                  username={user.firstName}
+                  email={user.primaryEmailAddress.emailAddress}
+                  logout={handleSignOut}
+                />
+              </div>
+            )}
+
+          </div>
         </div>
       ) : (
         // Signed out: Wrap in a clickable div that triggers sign-in
