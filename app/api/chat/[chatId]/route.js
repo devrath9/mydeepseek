@@ -9,7 +9,7 @@ export async function GET(req,{params}){
  try{
     const {userId} = getAuth(req)
     if(!userId){
-        return NextResponse.json({success:false, message:"User not authenticated 1"})
+        return NextResponse.json({success:false, message:"User not authenticated"})
     }
 
     const { chatId } = await params;
