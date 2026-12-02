@@ -100,8 +100,11 @@ const deleteChat = async()=>{
 
 
   return (
-    <div className='fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur'>
-        <div className='bg-black text-white w-[80%] p-6 rounded-md max-w-md'>
+    <div onClick={onClose}
+         className='fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur'>
+          
+        <div className='bg-black text-white w-[80%] p-6 rounded-md max-w-md'
+             onClick={(e) => e.stopPropagation()}>
             {type==='rename' && (
                 <>
                  <h2 className='text-center font-semibold mb-6 '>Rename Chat</h2>

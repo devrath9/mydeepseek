@@ -1,9 +1,10 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import Image from 'next/image'
 import { assets } from '@/assets/assets'
 import { useAppcontext } from '@/context/Appcontext'
 import axios from 'axios'
 import toast from 'react-hot-toast'
+import { useRef } from 'react'
 
 
 
@@ -11,9 +12,29 @@ import toast from 'react-hot-toast'
 const Chatlabel = ({ id, name, isToolbarOpen,toggleToolbar, openRename, openDelete, onSelect}) => {
 
 
+  const toolBarRef = useRef(null) 
+
+  useEffect(()=>{
+
+    const handleClickOutside = (e) => {
+      if(toolBarRef.current && !toolBarRef.current.contains(e.target)){
+        if(isToolbarOpen){
+          toggleToolbar()
+        }
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return()=>{document.removeEventListener("mousedown", handleClickOutside)}
+
+  },[isToolbarOpen, toggleToolbar])
+
  
 return (
-    <div onClick={onSelect} className={`flex items-center justify-between px-2 py-1.5  text-white/80
+    <div ref={toolBarRef}
+        onClick={onSelect}
+        className={`flex items-center justify-between px-2 py-1.5  text-white/80
                       hover:bg-white/10 rounded-lg text-[13px] group cursor-pointer `}>
 
       <p className='group-hover:max-w-5/6 truncate  '>{name}</p>

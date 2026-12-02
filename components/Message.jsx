@@ -80,12 +80,14 @@ const Message = ({role, content}) => {
                 {
                     role==='user' 
                     ?(
-                        <span className='text-white/90'>{content}</span>
+                     <div className="whitespace-pre-wrap break-words text-white">
+                      {content}
+                      </div>
                     )
                     :(   
-                       <>
-                       <Image src={assets.logo_icon} 
-                         className='h-9 w-9 p-1 border border-white/15 rounded-full'alt=''/>
+                <>
+                  <Image src={assets.logo_icon}
+                    className='h-9 w-9 p-1 border border-white/15 rounded-full' alt='' />
 
                   <div className='space-y-2 w-full '>
                     <div className="prose max-w-none prose-invert">
@@ -101,7 +103,7 @@ const Message = ({role, content}) => {
                       </ReactMarkdown>
                     </div>
                   </div>
-                       </>
+                </>
                         
 
                     )

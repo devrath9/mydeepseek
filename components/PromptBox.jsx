@@ -220,16 +220,34 @@ const PromptBox = ({isLoading,setIsLoading }) => {
       }
     }
 
+
+
+
+    const handlePromptChange = (e) => {
+    setPrompt(e.target.value);
+
+    const textarea = e.target;
+    textarea.style.height = "auto";
+
+    const maxHeight = 200;
+    textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
+    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? "auto" : "hidden";
+    };
+
+
+
+
+  
   return (
     <form onSubmit={sendPrompt}
     className={`w-full text-white ${selectedChat?.messages.length>0 ? 'max-w-3xl':'max-w-2xl'}
              bg-[#404045] p-4 rounded-3xl mt-4 transition-all max-md:mb-6`}>
 
-         <textarea
+          <textarea
             className='outline-none w-full resize-none overflow-hidden break-words bg-transparent'
             rows={2}
             placeholder="Message Deepseek" required
-            onChange={(e)=>setPrompt(e.target.value)}
+            onChange={handlePromptChange}
             value={prompt}/>
 
          <div className='flex items-center justify-between text-sm '>

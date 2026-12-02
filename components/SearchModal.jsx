@@ -119,7 +119,7 @@ const SearchModal = ({open, onClose}) => {
         <ul className="px-2 mt-2">
 
             {!query.trim() && (
-                <li className="mb-1 italic text-gray-400 text-sm px-2">
+                <li className="mt-2 ymb-1 italic text-gray-400 text-sm px-2">
                     Recent Chats
                 </li>
             )}
@@ -161,19 +161,19 @@ const SearchModal = ({open, onClose}) => {
     
   return (
 
-      <div className={`${open ? "flex" : "hidden"}`}>
-          <div onClick={onClose}
+        <div className={`${open ? "flex" : "hidden"}`}>
+            <div onClick={onClose}
               className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur">
-              <div onClick={e => e.stopPropagation()}
+                <div onClick={e => e.stopPropagation()}
                   className="border border-gray-700  rounded-xl py-1 bg-black w-[90%] h-[75%] md:w-[60%] md:h-[80%] lg:w-[55%] xl:h-[60%] flex flex-col">
 
-                {/**----Search Input-------------------------------- */}
+                 {/**----Search Input-------------------------------- */}
                   <div className="border-b border-gray-500 p-1 flex justify-between">
                       <input
                           type="text"
                           value={query}
                           onChange={e=>setQuery(e.target.value)}
-                          placeholder="Search chats..."
+                          placeholder="Search..."
                           className="px-4 py-2 bg-black text-white font-semibold w-full border-none focus:outline-none focus:ring-0 " 
                       />
                       <span onClick={onClose}
@@ -184,11 +184,11 @@ const SearchModal = ({open, onClose}) => {
                   
                   {/**----------------Search results------------------- */}
                     <div className="overflow-auto">{renderResults()}</div>
-              </div>
+                </div>
 
-          </div>
+            </div>
 
-      </div>
+        </div>
     
   )
 }
